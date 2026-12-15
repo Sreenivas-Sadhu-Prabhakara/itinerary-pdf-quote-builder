@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Quote · Itinerary-to-PDF Quote Builder</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/print.css">
+</head>
+<body class="print">
+
+<div class="print-bar">
+  <span id="bar-status"></span>
+  <span class="sp"></span>
+  <a href="index.html">Back to the builder</a>
+  <button type="button" id="print-now">Print / Save as PDF</button>
+</div>
+
+<article class="sheet" id="sheet" hidden>
+  <header class="masthead">
+    <div>
+      <div class="agency" id="agency"></div>
+      <div class="tagline" id="tagline"></div>
+    </div>
+    <div class="contact" id="contact"></div>
+  </header>
+
+  <div id="stamp-host"></div>
+
+  <h1 class="trip" id="trip"></h1>
+  <p class="refline" id="refline"></p>
+
+  <div class="party" id="party"></div>
+
+  <h2 class="section">Itinerary</h2>
+  <div id="days"></div>
+
+  <div class="notaddressed" id="not-addressed"></div>
+
+  <h2 class="section">Price</h2>
+  <div class="summary">
+    <table class="sum" id="summary"></table>
+  </div>
+  <div id="taxbox"></div>
+
+  <div class="terms" id="terms"></div>
+
+  <footer class="quotefoot" id="quotefoot"></footer>
+</article>
+
+<p id="failure" hidden></p>
+
+<script src="assets/print.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+/* The printed quote. There is no PDF library in this tool: this stylesheet is
+   the document, and the browser's own "Print to PDF" produces the file.
+   Everything here is laid out for A4, so what the operator sees on screen is
+   what comes out of the printer.
+
+   The three things that must never split are enforced with break-inside, and
+   each one has already been checked in rendered print output rather than
+   assumed: a day block never splits mid-item, the inclusions and exclusions
+   stay with their day, and the price summary and the terms never orphan. */
+
+@page { size: A4; margin: 14mm 14mm 16mm; }
+
+body.print {
+  background: #fff;
+  color: #17161a;
+  font-size: 10.5pt;
+  line-height: 1.45;
+  max-width: 182mm;
+  margin: 0 auto;
+  padding: 10mm 6mm 20mm;
+}
+
+.print-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  border: 1px solid #d3d1c7; border-radius: 8px; padding: 10px 14px; margin-bottom: 14mm;
+  font-size: 9.5pt; background: #f7f6f3; }
+.print-bar .sp { margin-left: auto; }
+.print-bar button, .print-bar a { font: inherit; font-size: 9.5pt; cursor: pointer; padding: 7px 13px;
+  border-radius: 8px; border: 1px solid #d3d1c7; background: #fff; color: #17161a; text-decoration: none; }
+
+/* ---- the quote itself ---- */
+
+.sheet header.masthead { display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 16px; border-bottom: 2px solid var(--brand, #0e7490); padding-bottom: 8px; }
+.masthead .agency { font-size: 15pt; font-weight: 800; letter-spacing: -.01em; color: var(--brand, #0e7490); }
+.masthead .tagline { font-size: 9.5pt; color: #45434d; }
+.masthead .contact { font-size: 9pt; color: #45434d; text-align: right; white-space: pre-line; }
+
+.stamp-print { display: inline-block; margin: 8px 0 0; padding: 5px 11px; border: 2px solid #b91c1c;
+  color: #b91c1c; border-radius: 6px; font-size: 9.5pt; font-weight: 800; letter-spacing: .06em;
+  text-transform: uppercase; }
+
+h1.trip { font-size: 16pt; margin: 10px 0 2px; letter-spacing: -.01em; }
+.refline { font-size: 9.5pt; color: #45434d; margin: 0 0 10px; }
+
+.party { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  border: 1px solid #e2e0d8; border-radius: 8px; padding: 9px 12px; margin: 0 0 12px;
+  break-inside: avoid; page-break-inside: avoid; }
+.party .k { font-size: 8pt; text-transform: uppercase; letter-spacing: .04em; color: #6c6a76; }
+.party .v { font-size: 10pt; }
+
+h2.section { font-size: 11.5pt; margin: 14px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #e2e0d8; }
+
+/* A day block is one unit on paper: its heading, its narrative, its
+   inclusions, its exclusions and its subtotal stay together. */
+.day { break-inside: avoid; page-break-inside: avoid; margin: 0 0 10px;
+  border: 1px solid #e2e0d8; border-radius: 8px; padding: 9px 12px; }
+.day > h3 { font-size: 10.5pt; margin: 0 0 2px; }
+.day > h3 .num { color: var(--brand, #0e7490); font-weight: 800; }
+.day > h3 .when { font-weight: 400; color: #6c6a76; font-size: 9pt; }
+.day p.sum { margin: 3px 0 6px; color: #45434d; font-size: 9.5pt; }
+.day .group { break-inside: avoid; page-break-inside: avoid; margin: 5px 0 0; }
+.day .group h4 { font-size: 8.5pt; text-transform: uppercase; letter-spacing: .05em;
+  color: #6c6a76; margin: 0 0 2px; }
+.day ul { list-style: none; margin: 0; padding: 0; }
+.day li { break-inside: avoid; page-break-inside: avoid; display: flex; flex-wrap: wrap;
+  gap: 6px; padding: 2px 0; font-size: 9.5pt; }
+.day li .lbl { font-weight: 600; }
+.day li .amt { margin-left: auto; font-variant-numeric: tabular-nums; }
+.day li .det { flex-basis: 100%; color: #45434d; font-size: 9pt; }
+.day li .der { flex-basis: 100%; color: #6c6a76; font-size: 8.5pt; }
+.day .daytotal { margin-top: 6px; padding-top: 4px; border-top: 1px solid #e2e0d8;
+  font-size: 9.5pt; display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+
+.group.unaddressed { border: 1px dashed #b91c1c; border-radius: 6px; padding: 5px 8px; }
+.group.unaddressed h4 { color: #b91c1c; }
+
+/* The price summary and the terms are each kept whole. */
+.summary, .terms, .taxbox, .notaddressed { break-inside: avoid; page-break-inside: avoid; }
+
+table.sum { width: 100%; border-collapse: collapse; font-size: 10pt; }
+table.sum td { padding: 5px 2px; border-bottom: 1px solid #e2e0d8; }
+table.sum td.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.sum tr.grand td { font-weight: 800; font-size: 11.5pt; border-top: 2px solid #17161a; border-bottom: none; }
+table.sum tr.muted td { color: #6c6a76; font-size: 9pt; border-bottom: none; }
+
+.taxbox { border: 1px solid #e2e0d8; border-radius: 8px; padding: 9px 12px; margin: 8px 0 0; font-size: 9.5pt; }
+.taxbox.unverified { border: 2px solid #b91c1c; }
+.taxbox h4 { margin: 0 0 3px; font-size: 10pt; }
+.taxbox p { margin: 2px 0; color: #45434d; }
+.taxbox .inst { color: #6c6a76; font-size: 8.5pt; }
+
+.terms ol { margin: 0; padding-left: 18px; font-size: 9.5pt; }
+.terms li { margin: 2px 0; color: #45434d; }
+
+footer.quotefoot { margin-top: 12px; padding-top: 6px; border-top: 1px solid #e2e0d8;
+  font-size: 8.5pt; color: #6c6a76; }
+
+@media print {
+  .print-bar { display: none; }
+  body.print { padding: 0; max-width: none; }
+  a { color: inherit; text-decoration: none; }
+}

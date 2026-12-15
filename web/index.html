@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Itinerary-to-PDF Quote Builder · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Itinerary &amp; Quote Builder <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your quotes are stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Tourism &amp; travel · India and the Philippines</p>
+    <h1>Day-by-day itinerary into a priced, branded quote</h1>
+    <p class="lede">Build the itinerary in blocks, say of every single item whether it is included or not, price it per guest or per group, and print a quote whose every line shows the arithmetic behind it. The statutory tax line is yours to enter and confirm — until you do, every quote is stamped DRAFT.</p>
+    <div class="who">
+      <span class="pill">Inbound and outbound operators, travel agents</span>
+      <span class="pill reg">s.206C(1G) Income-tax Act 1961 · travel tax, PD 1183 / TIEZA</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="quoteline">
+    <div class="field">
+      <label for="quote-picker">Quote <span class="hint">everything below is about the quote picked here</span></label>
+      <select id="quote-picker"></select>
+    </div>
+    <div class="field">
+      <label for="quote-status">Status</label>
+      <div id="quote-status"></div>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="quotes" aria-pressed="true">Quotes</button>
+    <button type="button" data-tab="itinerary" aria-pressed="false">Itinerary</button>
+    <button type="button" data-tab="price" aria-pressed="false">Price &amp; tax line</button>
+    <button type="button" data-tab="review" aria-pressed="false">Review &amp; send</button>
+    <button type="button" data-tab="branding" aria-pressed="false">Your details</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── quotes ───────── -->
+  <section class="card panel" id="panel-quotes">
+    <h2>Quotes</h2>
+    <div class="tablewrap">
+      <table class="breakdown lines" id="quotes-table">
+        <thead><tr><th>Reference</th><th>Trip</th><th>Lead guest</th><th class="num">Days</th><th class="num">Total</th><th>Status</th><th>Sent</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="quotes-empty" hidden>No quotes yet. Start one below.</p>
+
+    <h3 class="sub">Start a quote</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="new-title">The trip, as the guest would name it</label>
+        <div class="inp"><input type="text" id="new-title" placeholder="Kerala backwaters, 5 nights"></div>
+      </div>
+      <div class="field">
+        <label for="new-currency">Currency</label>
+        <select id="new-currency"></select>
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" id="new-quote">Start the quote</button></div>
+  </section>
+
+  <!-- ───────── itinerary ───────── -->
+  <section class="card panel" id="panel-itinerary" hidden>
+    <h2>The quote</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="q-title">Trip</label>
+        <div class="inp"><input type="text" id="q-title"></div>
+      </div>
+      <div class="field">
+        <label for="q-reference">Reference <span class="hint">yours, printed on the quote</span></label>
+        <div class="inp"><input type="text" id="q-reference"></div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="q-lead">Lead guest</label>
+        <div class="inp"><input type="text" id="q-lead"></div>
+      </div>
+      <div class="field">
+        <label for="q-phone">WhatsApp number <span class="hint">with country code</span></label>
+        <div class="inp"><input type="text" id="q-phone" placeholder="+91 98123 45678"></div>
+      </div>
+      <div class="field">
+        <label for="q-email">Email</label>
+        <div class="inp"><input type="text" id="q-email"></div>
+      </div>
+    </div>
+    <div class="row4">
+      <div class="field">
+        <label for="q-adults">Adults</label>
+        <div class="inp"><input type="number" id="q-adults" min="0" max="400" step="1"></div>
+      </div>
+      <div class="field">
+        <label for="q-children">Children</label>
+        <div class="inp"><input type="number" id="q-children" min="0" max="400" step="1"></div>
+      </div>
+      <div class="field">
+        <label for="q-currency">Currency</label>
+        <select id="q-currency"></select>
+      </div>
+      <div class="field">
+        <label for="q-valid">Valid until</label>
+        <div class="inp"><input type="date" id="q-valid"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="q-terms">Terms and conditions <span class="hint">one per line; they print at the foot of the quote</span></label>
+      <textarea id="q-terms" placeholder="Rates hold until the validity date above.&#10;50% on confirmation, the balance 14 days before travel.&#10;Cancellation inside 7 days: no refund of supplier deposits."></textarea>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" id="save-quote">Save the quote</button></div>
+
+    <h3 class="sub">Itinerary</h3>
+    <p class="hint">A block can span several days — Days 3–5, one hotel. Price each night or each rate as its own item, so a block that crosses a seasonal rate change carries both rates and says which nights each applies to.</p>
+    <div id="days"></div>
+    <p class="empty" id="days-empty" hidden>No day blocks yet.</p>
+
+    <h3 class="sub" id="day-form-heading">Add a day block</h3>
+    <div class="row4">
+      <div class="field">
+        <label for="d-from">From day</label>
+        <div class="inp"><input type="number" id="d-from" min="1" max="400" step="1" value="1"></div>
+      </div>
+      <div class="field">
+        <label for="d-to">To day <span class="hint">same day for one</span></label>
+        <div class="inp"><input type="number" id="d-to" min="1" max="400" step="1" value="1"></div>
+      </div>
+      <div class="field">
+        <label for="d-date">Date of the first day</label>
+        <div class="inp"><input type="date" id="d-date"></div>
+      </div>
+      <div class="field">
+        <label for="d-title">Title</label>
+        <div class="inp"><input type="text" id="d-title" placeholder="Alleppey houseboat"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="d-summary">What happens that day</label>
+      <textarea id="d-summary" placeholder="Board at noon at Finishing Point, cruise the Kuttanad paddy belt, moor for the night near Kainakary."></textarea>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="save-day">Save the day block</button>
+      <button class="btn ghost" type="button" id="cancel-day" hidden>Stop editing</button>
+    </div>
+
+    <h3 class="sub" id="item-form-heading">Add an item</h3>
+    <p class="hint">Every item says one of three things: included, not included, or not addressed. An item nobody classified is reported before you send — it is the gap a guest argues about.</p>
+    <div class="row3">
+      <div class="field">
+        <label for="i-day">Day block</label>
+        <select id="i-day"></select>
+      </div>
+      <div class="field">
+        <label for="i-label">Item</label>
+        <div class="inp"><input type="text" id="i-label" placeholder="Houseboat, 3–4 Apr (season rate)"></div>
+      </div>
+      <div class="field">
+        <label for="i-coverage">Is it in the price?</label>
+        <select id="i-coverage"></select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="i-detail">Detail <span class="hint">what the guest reads under the item</span></label>
+      <textarea id="i-detail"></textarea>
+    </div>
+    <div class="row4">
+      <div class="field">
+        <label for="i-basis">How is it priced?</label>
+        <select id="i-basis"></select>
+      </div>
+      <div class="field">
+        <label for="i-unit-amount">Unit amount <span class="hint" id="i-unit-hint"></span></label>
+        <div class="inp"><input type="text" id="i-unit-amount" placeholder="11200"></div>
+      </div>
+      <div class="field" id="i-pax-field">
+        <label for="i-applies">Charged to</label>
+        <select id="i-applies"></select>
+      </div>
+      <div class="field" id="i-qty-field" hidden>
+        <label for="i-quantity">Quantity</label>
+        <div class="inp"><input type="number" id="i-quantity" min="0" max="10000" step="1" value="0"></div>
+      </div>
+    </div>
+    <div class="row2" id="i-unitname-row" hidden>
+      <div class="field">
+        <label for="i-unit">What the quantity counts</label>
+        <div class="inp"><input type="text" id="i-unit" placeholder="boat-night"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="i-derived">Where the figure came from <span class="hint">the quotation, rate card or tariff, with its date</span></label>
+      <div class="inp"><input type="text" id="i-derived" placeholder="Operator tariff from 3 Apr 2026"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="save-item">Save the item</button>
+      <button class="btn ghost" type="button" id="cancel-item" hidden>Stop editing</button>
+    </div>
+  </section>
+
+  <!-- ───────── price & tax ───────── -->
+  <section class="card panel" id="panel-price" hidden>
+    <h2>Price summary</h2>
+    <div class="result-primary">
+      <div class="k">Total</div>
+      <div class="v" id="total-figure">—</div>
+      <div class="sub" id="total-note"></div>
+    </div>
+    <div class="tablewrap">
+      <table class="breakdown lines" id="lines-table">
+        <thead><tr><th>Day</th><th>Item</th><th>In the price?</th><th>How it was worked out</th><th class="num">Amount</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="lines-empty" hidden>Nothing is priced on this quote yet.</p>
+    <table class="breakdown" id="totals-table"></table>
+    <p class="note" id="rounding-note"></p>
+
+    <h3 class="sub">The statutory tax line</h3>
+    <div class="note" id="tax-warning"></div>
+    <p class="hint">This tool ships <strong>no rate, no threshold and no effective date</strong>, and will not invent one. Both charges below have been amended more than once, with effect from dates that moved after they were announced, so the figures are yours to enter, source, date and confirm. The companion Open MSME tool <a id="tax-tool-link" href="https://sreenivas-sadhu-prabhakara.github.io/travel-tax-all-quoter-tcs-tieza/">travel-tax quoter (TCS / TIEZA)</a> is the one that works the figure itself out — this builder only carries what you confirm and shows the arithmetic it did with it.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="t-regime">Which charge</label>
+        <select id="t-regime"></select>
+      </div>
+      <div class="field">
+        <label for="t-mode">Shape of the charge</label>
+        <select id="t-mode"></select>
+      </div>
+    </div>
+    <p class="hint" id="t-instrument"></p>
+    <div class="field" id="t-none-field" hidden>
+      <label for="t-none-reason">Why no statutory tax line applies <span class="hint">required: a quote with no tax line and no reason is the one that gets argued about</span></label>
+      <textarea id="t-none-reason" placeholder="Domestic itinerary within India; no overseas tour programme package is being sold."></textarea>
+    </div>
+    <div id="t-percent-fields">
+      <div class="row3">
+        <div class="field">
+          <label for="t-rate">Rate, per cent of the package price</label>
+          <div class="inp has-suf"><input type="text" id="t-rate" placeholder="0"><span class="suf">%</span></div>
+        </div>
+        <div class="field">
+          <label for="t-treatment">What the threshold does</label>
+          <select id="t-treatment"></select>
+        </div>
+        <div class="field">
+          <label for="t-threshold">Threshold amount</label>
+          <div class="inp"><input type="text" id="t-threshold" placeholder="0"></div>
+        </div>
+      </div>
+    </div>
+    <div id="t-flat-fields" hidden>
+      <div class="row3">
+        <div class="field">
+          <label for="t-flat">Amount for each taxable passenger</label>
+          <div class="inp"><input type="text" id="t-flat" placeholder="0"></div>
+        </div>
+        <div class="field">
+          <label for="t-pax">Taxable passengers <span class="hint">blank = every chargeable guest</span></label>
+          <div class="inp"><input type="text" id="t-pax" placeholder=""></div>
+        </div>
+        <div class="field">
+          <label for="t-pax-note">Why fewer than the whole party</label>
+          <div class="inp"><input type="text" id="t-pax-note" placeholder="Two exempt under the TIEZA list"></div>
+        </div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="t-source">The circular, notification or issuance it came from</label>
+        <div class="inp"><input type="text" id="t-source" placeholder="The instrument you read, with its number"></div>
+      </div>
+      <div class="field">
+        <label for="t-effective">Effective from</label>
+        <div class="inp"><input type="date" id="t-effective"></div>
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn ghost" type="button" id="save-tax">Save these figures</button></div>
+
+    <h3 class="sub">Confirm the figures</h3>
+    <p class="hint">Confirming is the only thing that lifts the DRAFT stamp. Change any figure afterwards and the confirmation is cleared, because nobody has stood behind the new one.</p>
+    <ul class="findings" id="tax-blockers"></ul>
+    <div class="row2">
+      <div class="field">
+        <label for="t-by">Confirmed by</label>
+        <div class="inp"><input type="text" id="t-by" placeholder="Your name"></div>
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" id="confirm-tax">I have checked these figures against the instrument</button></div>
+    <p class="hint" id="tax-confirmation"></p>
+  </section>
+
+  <!-- ───────── review & send ───────── -->
+  <section class="card panel" id="panel-review" hidden>
+    <h2>Before you send it</h2>
+    <p class="hint">Worst first. A blocking finding keeps the quote a draft; a must-resolve one is the gap a guest argues about.</p>
+    <ul class="findings" id="findings"></ul>
+    <p class="empty" id="findings-empty" hidden>Nothing to resolve on this quote.</p>
+
+    <h3 class="sub">Print the quote</h3>
+    <p class="hint">The print view is an A4 stylesheet, not a PDF library: open it and use your browser's Print, choosing “Save as PDF”. Day blocks, the price summary and the terms are each kept whole on one page.</p>
+    <div class="btnrow"><a class="btn primary" id="print-link" href="print.html" target="_blank" rel="noopener">Open the print view</a></div>
+
+    <h3 class="sub">WhatsApp summary</h3>
+    <p class="hint">Prepared, never sent. This tool makes no outbound connection of any kind: it writes the message and gives you a link to tap on your own device. Whether the guest received it is something only you know, so “sent” is something you mark here by hand.</p>
+    <div class="btnrow"><button class="btn ghost" type="button" id="prepare-wa">Prepare the message</button></div>
+    <div id="prepared-box" hidden>
+      <p class="hint" id="prepared-meta"></p>
+      <div class="prepared" id="prepared-text"></div>
+      <div class="btnrow">
+        <a class="btn primary" id="wa-link" href="#" target="_blank" rel="noopener">Open WhatsApp with this message</a>
+        <button class="btn ghost" type="button" id="copy-wa">Copy the text</button>
+      </div>
+      <p class="hint" id="prepared-warning"></p>
+    </div>
+
+    <h3 class="sub">Record that you sent it</h3>
+    <div class="row3">
+      <div class="field">
+        <label for="s-channel">How</label>
+        <select id="s-channel"></select>
+      </div>
+      <div class="field">
+        <label for="s-by">Who sent it</label>
+        <div class="inp"><input type="text" id="s-by" placeholder="Your name"></div>
+      </div>
+      <div class="field">
+        <label for="s-note">Note</label>
+        <div class="inp"><input type="text" id="s-note"></div>
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn ghost" type="button" id="mark-sent">Mark as sent</button></div>
+    <ul class="sentlist" id="sent-marks"></ul>
+  </section>
+
+  <!-- ───────── branding ───────── -->
+  <section class="card panel" id="panel-branding" hidden>
+    <h2>Your details</h2>
+    <p class="hint">Typed once; they head every quote you print. Nothing here leaves this machine.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="o-name">Agency name</label>
+        <div class="inp"><input type="text" id="o-name"></div>
+      </div>
+      <div class="field">
+        <label for="o-tagline">Tagline</label>
+        <div class="inp"><input type="text" id="o-tagline"></div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="o-phone">Phone</label>
+        <div class="inp"><input type="text" id="o-phone"></div>
+      </div>
+      <div class="field">
+        <label for="o-email">Email</label>
+        <div class="inp"><input type="text" id="o-email"></div>
+      </div>
+      <div class="field">
+        <label for="o-website">Website</label>
+        <div class="inp"><input type="text" id="o-website"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="o-address">Address</label>
+      <textarea id="o-address"></textarea>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="o-registry">Registration line <span class="hint">your own licence or registration numbers, as you want them printed</span></label>
+        <div class="inp"><input type="text" id="o-registry"></div>
+      </div>
+      <div class="field">
+        <label for="o-accent">Accent colour on the printed quote</label>
+        <div class="inp"><input type="text" id="o-accent" placeholder="#0e7490"></div>
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" id="save-operator">Save</button></div>
+
+    <h3 class="sub">Where your data is</h3>
+    <p class="hint">One JSON file, at the path in the bar above, written with owner-only permissions and replaced atomically. It holds your quotes, your guests' names and numbers, and your confirmed tax figures. Back it up by copying that one file. The tool makes no outbound network call of any kind.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

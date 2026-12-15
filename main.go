@@ -1,0 +1,84 @@
+// Command itinerary-pdf-quote-builder assembles a tour itinerary day by day,
+// prices it, states what is included and what is not, adds the statutory tax
+// line the operator has confirmed, and prints a branded quote.
+//
+// It is one binary with no dependencies outside the Go standard library. It
+// serves a small web interface on the loopback address and stores everything
+// in a plain JSON file on the same machine. It makes no outbound network
+// connection of any kind: no telemetry, no update check, no WhatsApp API, no
+// link to any tax portal. The WhatsApp summary is PREPARED — the tool writes
+// the message and gives the operator a wa.me link to tap on their own device.
+//
+// The quote prints from the browser. There is no PDF library here: the print
+// view is a stylesheet for A4 paper, so "Print to PDF" in any browser produces
+// the document, and what the operator sees on screen is what comes out.
+//
+// NO TAX RATE IS SHIPPED. The rate, the threshold and the effective date under
+// section 206C(1G) of the Income-tax Act, 1961, and the travel tax collected
+// by TIEZA under PD 1183 as amended, are all parameters the operator enters
+// and confirms. Until they do, every quote is stamped DRAFT and the tax line
+// reports itself as not computed. See internal/quote/taxparams.go.
+package main
+
+import (
+	"embed"
+	"errors"
+	"flag"
+	"fmt"
+	"io/fs"
+	"log"
+	"net"
+	"net/http"
+	"os"
+	"time"
+)
+
+//go:embed web
+var webFiles embed.FS
+
+func main() {
+	addr := flag.String("addr", "127.0.0.1:20323", "address to listen on; loopback only unless you deliberately change it")
+	data := flag.String("data", "./itinerary-pdf-quote-builder-data.json", "path to the local data file")
+	flag.Parse()
+
+	if err := run(*addr, *data); err != nil {
+		log.Fatalf("itinerary-pdf-quote-builder: %v", err)
+	}
+}
+
+func run(addr, data string) error {
+	store, err := OpenStore(data)
+	if err != nil {
+		return err
+	}
+
+	ui, err := fs.Sub(webFiles, "web")
+	if err != nil {
+		return fmt.Errorf("could not open the embedded interface: %w", err)
+	}
+
+	listener, err := net.Listen("tcp", addr)
+	if err != nil {
+		return fmt.Errorf("could not listen on %s: %w", addr, err)
+	}
+
+	server := &http.Server{
+		Handler:           NewServer(store, ui),
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       2 * time.Minute,
+	}
+
+	out := log.New(os.Stdout, "", 0)
+	out.Printf("Itinerary-to-quote builder")
+	out.Printf("  open      http://%s", listener.Addr().String())
+	out.Printf("  data file %s", store.Path())
+	out.Printf("  tax line  no rate is shipped; enter and confirm your own, or every quote stays DRAFT")
+	out.Printf("  offline   nothing is sent anywhere; stop with Ctrl-C")
+
+	if err := server.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
+}

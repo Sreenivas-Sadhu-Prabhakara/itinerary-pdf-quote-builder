@@ -1,0 +1,17 @@
+# the built binary
+/itinerary-pdf-quote-builder
+/itinerary-pdf-quote-builder.exe
+
+# the register — these are somebody's guests, prices and phone numbers
+*-data.json
+*-data.json.tmp-*
+
+# the scratch directory used while building and checking this tool
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

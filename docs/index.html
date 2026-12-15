@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Itinerary-to-PDF Quote Builder · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for tour operators in India and the Philippines: build a day-by-day itinerary, state what is included and what is not, price every line so the arithmetic shows, print a branded quote, and prepare a WhatsApp summary. It ships no tax rate — the TCS and travel-tax figures are yours to enter and confirm, and until you do, every quote is stamped DRAFT.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Itinerary &amp; Quote Builder <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Tourism &amp; travel · India and the Philippines</p>
+    <h1>Day-by-day itinerary into a priced, branded quote</h1>
+    <p class="lede">The argument on the third evening of a tour is never about the itinerary. It is about whether the entrance fees were in the price. This builds the itinerary in day blocks, makes you say of every single item whether it is included, not included or <em>not addressed</em>, prices each line so the arithmetic is on the page, and prints a quote your browser saves as a PDF.</p>
+    <div class="who">
+      <span class="pill">Inbound and outbound operators, travel agents</span>
+      <span class="pill reg">s.206C(1G) Income-tax Act 1961 · travel tax, PD 1183 / TIEZA</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+
+    <p><strong>It builds the itinerary in blocks, including blocks that span days.</strong> “Days 3–5, Alleppey houseboat” is one block with one narrative, which is how operators actually write them. Price each rate as its own item inside it, so a block that crosses a seasonal rate change carries both rates and says which nights each one covers. The tool reports a day the itinerary skips and a day two blocks both claim — a quote that jumps from Day 4 to Day 6 has lost a day somewhere.</p>
+
+    <p><strong>It models three states, never two.</strong> Included, not included, and <em>not addressed</em>. This is the point of the whole tool. An inclusions list and an exclusions list look complete and are not: the gap between them is where the dispute lives. An item nobody classified is not quietly dropped — it is reported to you before you send, and it is printed on the quote under its own heading, because an item nobody has decided about is the one that gets argued about later. The tool also catches the same thing promised on one day and excluded on another.</p>
+
+    <p><strong>Every price line says what it was derived from.</strong> Not just the amount: the unit figure, what it was multiplied by, and why.</p>
+
+    <pre>Houseboat, night of 2 Feb (low season rate)        ₹9,500.00
+  ₹9,500.00 per boat-night × 1 boat-night
+  From: Operator tariff to 2 Feb 2027
+
+Houseboat, nights of 3–4 Feb (season rate)        ₹22,400.00
+  ₹11,200.00 per boat-night × 2 boat-nights
+  From: Operator tariff from 3 Feb 2027
+
+Welcome dinner at the homestay                     ₹3,600.00
+  ₹900.00 per guest × 4 guests</pre>
+
+    <p>Per guest, per group, or per unit you name. A per-guest line can be charged to adults, to children, or to everyone, and the line says which — so a children's rate on a party with no children prices at nothing <em>and tells you</em>, rather than silently dropping out of the total.</p>
+
+    <p><strong>The total reconciles, and says so.</strong> The grand total is the sum of the included price lines plus the tax amount, recomputed and checked rather than asserted, with the tax base stated in words. Items you have priced but marked <em>not included</em> — a visa fee, an airport tax the guest pays themselves — are shown to the guest and kept out of the total, and the summary says which.</p>
+
+    <p><strong>It prints.</strong> There is no PDF library in this tool: the print view is a stylesheet for A4, so your browser's “Save as PDF” produces the file and what you see on screen is what comes out. Day blocks, the price summary and the terms are each kept whole on one page.</p>
+
+    <p><strong>The WhatsApp summary is prepared, never sent.</strong> The tool writes the message — the itinerary, the counts, the price, the draft stamp if it is a draft — and gives you a <code>wa.me</code> link to tap on your own device. Whether the guest received it is something only you know, so “sent” is something you mark here by hand, dated and attributed. This tool makes no outbound network call of any kind.</p>
+
+    <h2>Who it's for</h2>
+    <p>Inbound and outbound tour operators and travel agents in <strong>India</strong> and the <strong>Philippines</strong> — the ones without a quoting system, where the person who writes the itinerary is also the person who meets the flight. One currency per quote, rupee or peso, in integer paise or centavos.</p>
+
+    <h2>The tax line: this tool ships no rate</h2>
+
+    <p>Two statutory charges land on a tour quote, and this tool names both by their instrument and asserts the amount of neither.</p>
+
+    <ul>
+      <li><strong>India — tax collected at source on an overseas tour programme package</strong>, under <strong>section 206C(1G) of the Income-tax Act, 1961</strong>. The seller of the package collects it from the buyer; it is not a tax on the operator's margin.</li>
+      <li><strong>Philippines — the travel tax</strong>, imposed by <strong>Presidential Decree No. 1183 as amended</strong> and collected by the <strong>Tourism Infrastructure and Enterprise Zone Authority (TIEZA)</strong> under the <strong>Tourism Act of 2009 (Republic Act No. 9593)</strong>. A flat amount for each departing passenger, with a reduced rate and a list of exemptions that TIEZA administers.</li>
+    </ul>
+
+    <p><strong>A guest quoted a stale rate is the failure this is arranged around.</strong> The rate, the threshold and the way the threshold bites under s.206C(1G) have all been changed more than once, by Finance Act amendment and by circular, with effect from dates that moved after they were announced. Shipping a figure we could not stand behind — or replacing one guess with another — would put a wrong number on somebody's quote under an official-looking section number. So this tool ships none.</p>
+
+    <p>Every figure lives in exactly one file, <code>internal/quote/taxparams.go</code>, and every one of them ships empty. The gate is structural rather than a warning you can dismiss:</p>
+
+    <ul>
+      <li>Until you enter the figures, name the circular or issuance they came from, date them and <strong>confirm</strong> them, the tax line reports itself as <strong>NOT COMPUTED</strong> — never as nought, and never as “no tax to pay”.</li>
+      <li>While it is not computed, every quote is stamped <strong>DRAFT — tax line not verified</strong>: on screen, across the printed quote, and in the first line of the WhatsApp message.</li>
+      <li>The tax amount is <strong>not</strong> in the total while it is unverified, and the price summary says so in words rather than quietly printing a smaller number.</li>
+      <li>Change any figure after confirming it and the confirmation is cleared — nobody has stood behind the new one. Delete a figure or its source note and the quote goes back to DRAFT even though the confirmation is still on record.</li>
+      <li>A confirmation older than ninety days is flagged for rechecking. That ninety days is this tool's own convention, not a rule from anywhere.</li>
+    </ul>
+
+    <p>Two threshold shapes are offered, because both exist in real collection provisions and they give different answers: the rate on the <em>whole</em> package price once the threshold is reached, or the rate only on the part <em>above</em> it. You choose which applies and the quote prints the one that was used.</p>
+
+    <h2>The tax computation itself is a different tool</h2>
+    <p>Working out which charge applies, at what rate, to whom, with which exemption, is the whole subject of a companion tool, and duplicating it here would be two places for the figures to go out of date. This builder deliberately does not reimplement it: it carries one parameter set you confirm, and shows the arithmetic it did with your figure.</p>
+    <pre>Travel Tax &amp; TCS Quoter — which charge, what rate, who is exempt
+  https://sreenivas-sadhu-prabhakara.github.io/travel-tax-all-quoter-tcs-tieza/</pre>
+
+    <h2>A worked example</h2>
+    <p>Kerala backwaters, five nights, two adults and two children, quoted in rupees.</p>
+    <pre>Day 1   Arrival in Kochi
+        Included    Airport transfer                ₹3,500.00   per group, once
+        Included    Welcome dinner                  ₹3,600.00   ₹900.00 × 4 guests
+        NOT ADDRESSED  Camera fees at the palace     —           resolve before sending
+Days 2–4  Alleppey houseboat
+        Included    Houseboat, 2 Feb                ₹9,500.00   ₹9,500.00 × 1 boat-night
+        Included    Houseboat, 3–4 Feb              ₹22,400.00  ₹11,200.00 × 2 boat-nights
+        Included    Entrance fees                   ₹600.00     ₹150.00 × 4 guests
+        Not included  Alcoholic drinks on board
+Day 5   Day at leisure — nothing in the package price on this day
+Day 6   Departure
+        Not included  Visa fee, where one is needed ₹8,000.00   ₹2,000.00 × 4 guests, guest pays
+
+Package price — 5 included lines                    ₹39,600.00
+Shown but not included — 1 line, payable by the guest ₹8,000.00
+TCS — s.206C(1G)                                    ₹730.00
+                                                    ──────────
+Total                                               ₹40,330.00
+Per guest                                           ₹10,082.50
+
+₹39,600.00 (5 included price lines) + ₹730.00 (TCS — s.206C(1G)) = ₹40,330.00.
+5% of ₹14,600.00 = ₹730.00. The rate is applied only to the part of the package
+price above the ₹25,000.00 threshold. Package price ₹39,600.00, taxable part
+₹14,600.00. Figures effective from 2026-04-01. Confirmed by R. Operator.</pre>
+    <p>The 5 per cent, the ₹25,000 threshold and the effective date in that example are <strong>the operator's own entered figures</strong>, shown to illustrate the arithmetic. They are not this tool's defaults and they are not a statement of the law — the tool ships no figure at all. Before the operator confirmed them, that same quote totalled ₹39,600.00 with the tax line marked NOT VERIFIED and the whole document stamped DRAFT.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+go build -o itinerary-pdf-quote-builder .
+./itinerary-pdf-quote-builder
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./itinerary-pdf-quote-builder -addr 127.0.0.1:20323 -data ~/quotes.json
+
+# the checks
+gofmt -l . &amp;&amp; go vet ./... &amp;&amp; go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:20323/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>. Start under <strong>Your details</strong>, then <strong>Quotes → Start the quote</strong>. To print: <strong>Review &amp; send → Open the print view</strong>, then your browser's Print, choosing “Save as PDF”.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds your quotes, your guests' names and phone numbers, your prices and your confirmed tax figures. It is written with owner-only permissions and written atomically — to a temporary file in the same directory, then renamed into place — so an interrupted write cannot corrupt what you already had. Back it up by copying that one file. Whoever can read that file can read your guests' details: that is you, and anyone with your login or your backups.</p>
+    <p>Nothing else leaves your machine. The interface is embedded in the binary, the tool binds to loopback, and it makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no analytics, no update check, no third-party script or font, no WhatsApp API, and no connection to any tax portal. The <code>wa.me</code> link is a link you tap; the tool never opens it.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>Three coverage states</h3>
+        <p>Included, not included, and not addressed. The third is reported before you send and printed on the quote under its own heading, rather than silently omitted.</p>
+      </div>
+      <div class="feat">
+        <h3>Day blocks that span days</h3>
+        <p>“Days 3–5” is one block. Two rates inside it price a seasonal change, each line saying which nights it covers and which tariff it came from.</p>
+      </div>
+      <div class="feat">
+        <h3>Derivation on every line</h3>
+        <p>The unit figure, the multiplier and the count, generated by the tool, beside your own note of the quotation it came from and its date.</p>
+      </div>
+      <div class="feat">
+        <h3>Per guest, per group, per unit</h3>
+        <p>Mixed freely in one quote. A per-guest line charged to adults, children or everyone, and a per-unit line counting whatever you name.</p>
+      </div>
+      <div class="feat">
+        <h3>A total that reconciles</h3>
+        <p>Recomputed from the lines and checked, with the tax base stated. A total that did not add up would be reported on the document, not quietly printed.</p>
+      </div>
+      <div class="feat">
+        <h3>DRAFT until the tax line is confirmed</h3>
+        <p>Structurally blocking, not a dismissible warning. On screen, on the paper, and in the first line of the WhatsApp message.</p>
+      </div>
+      <div class="feat">
+        <h3>Review before sending</h3>
+        <p>Unaddressed items, the same thing included and excluded, a day with nothing priced, a per-guest rate charged to nobody, a missing or duplicated day, a lapsed validity date.</p>
+      </div>
+      <div class="feat">
+        <h3>Print-ready, no PDF library</h3>
+        <p>An A4 stylesheet and your browser's own Print. Day blocks, the price summary and the terms are each kept whole on one page.</p>
+      </div>
+      <div class="feat">
+        <h3>WhatsApp prepared, not sent</h3>
+        <p>The message and a <code>wa.me</code> link you tap. “Sent” is a mark you make yourself, dated and attributed, and never written by the tool.</p>
+      </div>
+    </div>
+
+    <h2>Money</h2>
+    <p>Every amount is an integer count of minor units — paise for the rupee, centavos for the peso — and never a binary float. Amounts are parsed from what you typed by hand rather than through a floating-point conversion, because <code>1.15</code> is already not <code>1.15</code> as a float and two multiplications later the paise are wrong. The only rounding anywhere in the tool is to the nearest minor unit, halves away from zero, used for a percentage of a tax base and for the per-guest figure; the rule is printed on the quote and tested. Everything else is an exact sum or an exact whole-number multiple.</p>
+
+    <h2>Scope and accuracy — what it does NOT do</h2>
+    <details class="assumptions" open>
+      <summary>The limits, in full</summary>
+      <p><strong>It does not tell you what tax to charge.</strong> It ships no rate, no threshold, no exemption list and no effective date, and it never will. It applies the figure you confirmed and shows its working.</p>
+      <p><strong>It is not a filing tool.</strong> It submits nothing, files nothing and is connected to no portal. Collecting and remitting a tax collected at source, or a travel tax, is a separate obligation this tool knows nothing about.</p>
+      <p><strong>It does not send anything.</strong> The WhatsApp message is prepared; you send it.</p>
+      <p><strong>It is not an invoice or a receipt.</strong> A quote is an offer of a price on the terms set out in it.</p>
+      <p><strong>It does not book anything</strong> and holds no supplier rate card. Every figure is one you typed, from a quotation you obtained.</p>
+      <p><strong>It knows only what you typed in.</strong> An item you did not add cannot be reported; an item you marked included when you meant excluded stays wrong. The review looks for gaps in what you entered, not for what you forgot to enter at all.</p>
+      <p><strong>The duplicate check is a text match.</strong> It catches “Entrance fees” included and “entrance fees” excluded. It does not know that “lunch” and “midday meal” are the same thing, and it says so in the finding it produces.</p>
+      <p><strong>One currency per quote</strong>, rupee or peso, with no exchange-rate conversion.</p>
+      <p><strong>Infants are not a field.</strong> Every supplier counts them differently, so an infant travelling free is a line in the party note and an infant who is charged is a priced item.</p>
+      <p><strong>It is not legal, tax or financial advice.</strong> Confirm every figure with the instrument itself, with TIEZA, or with your own tax adviser before you send a quote to a guest.</p>
+    </details>
+
+    <div class="note">
+      <p><strong>The figures in the worked example above are an operator's own entered figures, shown to illustrate the arithmetic. They are not current rates and this tool asserts none.</strong> Section 206C(1G) and the travel tax have both been amended more than once; check the instrument itself, or the companion travel-tax quoter, before you quote anybody.</p>
+      <p>This is a quoting aid. It is not legal or tax advice, it files nothing on your behalf, and it is connected to no government system. It knows only what you typed into it.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

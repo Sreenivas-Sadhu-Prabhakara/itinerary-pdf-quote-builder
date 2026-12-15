@@ -1,0 +1,99 @@
+/* Itinerary-to-quote builder — the few components the shared kit does not
+   carry: the three-state coverage chips, the day-block cards, the review
+   findings and the price-line table. Everything is built from the kit's own
+   tokens so light and dark both work without a second set of colours. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 6px; font-size: .98rem; }
+.panel p.hint, .panel > p.hint { font-size: .85rem; color: var(--ink-3); max-width: 76ch; margin: 0 0 12px; }
+
+textarea { width: 100%; font: inherit; font-size: .95rem; padding: 11px 13px; border-radius: 9px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); resize: vertical; min-height: 84px; }
+textarea:focus { outline: 2px solid var(--tool); outline-offset: 1px; border-color: var(--tool); }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+
+.empty { font-size: .9rem; color: var(--ink-3); }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 700px) { .row3, .row4, .row2 { grid-template-columns: 1fr; } }
+
+/* the quote picked, shown above the tabs */
+.quoteline { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: end; margin: 22px 0 0; }
+.quoteline .field { margin: 0; }
+
+/* status stamp */
+.stamp { display: inline-block; font-family: var(--mono); font-size: .74rem; font-weight: 700;
+  letter-spacing: .04em; padding: 5px 10px; border-radius: 6px; text-transform: uppercase;
+  color: var(--bad); border: 1px solid color-mix(in srgb, var(--bad) 45%, var(--line));
+  background: color-mix(in srgb, var(--bad) 8%, transparent); }
+.stamp.ready { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line));
+  background: color-mix(in srgb, var(--ok) 8%, transparent); }
+
+/* three-state coverage chip */
+.cov { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: .7rem;
+  padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+  border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); }
+.cov::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--ink-3); }
+.cov.included { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.cov.included::before { background: var(--ok); }
+.cov.excluded { color: var(--ink-2); }
+.cov.excluded::before { background: var(--line-2); }
+.cov.unaddressed { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+.cov.unaddressed::before { background: var(--bad); }
+
+/* day blocks */
+.dayblock { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2);
+  padding: 14px 16px; margin: 0 0 14px; }
+.dayblock > header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.dayblock h3 { margin: 0; font-size: 1rem; }
+.dayblock .daynum { font-family: var(--mono); font-size: .78rem; color: var(--tool-text); font-weight: 700; }
+.dayblock .when { font-family: var(--mono); font-size: .74rem; color: var(--ink-3); }
+.dayblock .sp { margin-left: auto; }
+.dayblock p.sum { margin: 6px 0 10px; font-size: .88rem; color: var(--ink-2); }
+.dayblock ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.dayblock li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
+  padding: 7px 0; border-top: 1px solid var(--line); font-size: .9rem; }
+.dayblock li .lbl { font-weight: 600; }
+.dayblock li .money { font-family: var(--mono); font-variant-numeric: tabular-nums; margin-left: auto; }
+.dayblock li .deriv { flex-basis: 100%; font-size: .78rem; color: var(--ink-3); font-family: var(--mono); }
+.dayblock li .src { flex-basis: 100%; font-size: .78rem; color: var(--ink-3); }
+.dayblock .subtotal { margin-top: 10px; padding-top: 8px; border-top: 2px solid var(--line-2);
+  font-family: var(--mono); font-size: .82rem; display: flex; justify-content: space-between; }
+
+/* small inline buttons */
+.mini { font: inherit; font-size: .76rem; cursor: pointer; padding: 4px 9px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+.mini:hover { color: var(--ink); border-color: var(--ink-3); }
+.mini.danger:hover { color: var(--bad); border-color: var(--bad); }
+
+/* review findings */
+.findings { list-style: none; padding: 0; margin: 0; }
+.findings li { border: 1px solid var(--line); border-left-width: 3px; border-radius: 8px;
+  padding: 11px 14px; margin: 0 0 10px; background: var(--surface-2); }
+.findings li.blocking { border-left-color: var(--bad); }
+.findings li.must-resolve { border-left-color: var(--warn); }
+.findings li.advisory { border-left-color: var(--line-2); }
+.findings .where { font-family: var(--mono); font-size: .76rem; color: var(--ink-3); }
+.findings .msg { font-size: .9rem; margin: 3px 0 0; }
+.findings .act { font-size: .84rem; color: var(--ink-2); margin: 5px 0 0; }
+.findings .sev { font-family: var(--mono); font-size: .68rem; text-transform: uppercase;
+  letter-spacing: .04em; float: right; color: var(--ink-3); }
+
+/* tables */
+.tablewrap { overflow-x: auto; }
+table.lines { min-width: 740px; }
+table.lines td.mono, table.lines th.mono { font-family: var(--mono); font-size: .8rem; }
+table.lines td .sub2 { display: block; font-size: .76rem; color: var(--ink-3); }
+
+/* prepared message */
+.prepared { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px;
+  padding: 12px 14px; font-family: var(--mono); font-size: .8rem; white-space: pre-wrap;
+  max-height: 320px; overflow-y: auto; }
+.sentlist { list-style: none; padding: 0; margin: 10px 0 0; font-size: .85rem; }
+.sentlist li { padding: 6px 0; border-top: 1px solid var(--line); color: var(--ink-2); }
