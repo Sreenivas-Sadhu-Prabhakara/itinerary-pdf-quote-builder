@@ -45,7 +45,7 @@
 
     <p><strong>Every price line says what it was derived from.</strong> Not just the amount: the unit figure, what it was multiplied by, and why.</p>
 
-    <pre>Houseboat, night of 2 Feb (low season rate)        ₹9,500.00
+    <pre tabindex="0">Houseboat, night of 2 Feb (low season rate)        ₹9,500.00
   ₹9,500.00 per boat-night × 1 boat-night
   From: Operator tariff to 2 Feb 2027
 
@@ -92,12 +92,12 @@ Welcome dinner at the homestay                     ₹3,600.00
 
     <h2>The tax computation itself is a different tool</h2>
     <p>Working out which charge applies, at what rate, to whom, with which exemption, is the whole subject of a companion tool, and duplicating it here would be two places for the figures to go out of date. This builder deliberately does not reimplement it: it carries one parameter set you confirm, and shows the arithmetic it did with your figure.</p>
-    <pre>Travel Tax &amp; TCS Quoter — which charge, what rate, who is exempt
+    <pre tabindex="0">Travel Tax &amp; TCS Quoter — which charge, what rate, who is exempt
   https://sreenivas-sadhu-prabhakara.github.io/travel-tax-all-quoter-tcs-tieza/</pre>
 
     <h2>A worked example</h2>
     <p>Kerala backwaters, five nights, two adults and two children, quoted in rupees.</p>
-    <pre>Day 1   Arrival in Kochi
+    <pre tabindex="0">Day 1   Arrival in Kochi
         Included    Airport transfer                ₹3,500.00   per group, once
         Included    Welcome dinner                  ₹3,600.00   ₹900.00 × 4 guests
         NOT ADDRESSED  Camera fees at the palace     —           resolve before sending
@@ -125,7 +125,7 @@ price above the ₹25,000.00 threshold. Package price ₹39,600.00, taxable part
 
     <h2>Install &amp; run</h2>
     <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
-    <pre># build it once, then run the binary anywhere
+    <pre tabindex="0"># build it once, then run the binary anywhere
 go build -o itinerary-pdf-quote-builder .
 ./itinerary-pdf-quote-builder
 
