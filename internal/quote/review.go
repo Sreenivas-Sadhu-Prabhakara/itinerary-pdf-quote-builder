@@ -79,16 +79,6 @@ func Review(q Quote, doc Document, now time.Time) []Finding {
 			Action:  "Enter the rate or per-passenger amount, name the circular or issuance it came from and the date it took effect, then confirm it. The companion travel-tax quoter at " + TaxToolURL + " is the tool that works the figure out.",
 		})
 	case TaxComputed:
-		// Figures dated before the 2025 Act are the 1961 Act's (5% / 20% with a
-		// threshold); the amount is left as confirmed, but it is named here.
-		if q.Tax.Regime == TaxTCS && q.Tax.EffectiveFrom != "" && !tcsUnder2025Act(q.Tax.EffectiveFrom) && tcsUnder2025Act(doc.PreparedOn) {
-			add(Finding{
-				Code: "tax-figures-before-2025-act", Severity: MustResolve,
-				Where:   doc.Totals.Tax.Label,
-				Message: fmt.Sprintf("These TCS figures took effect on %s, under section 206C(1G) of the Income-tax Act, 1961. From %s TCS on an overseas tour programme package is under section 394 of the Income-tax Act, 2025: 2%% of the whole package price from the first rupee, with no threshold (5%% without a valid PAN), as checked on 22 December 2026. The figures on this quote are still the ones confirmed, and have not been changed.", q.Tax.EffectiveFrom, IncomeTaxAct2025From),
-				Action:  "If the guest pays on or after 1 April 2026, enter the current rate with “no threshold”, its source and effective date, and confirm it. Keep the old figures only for a payment received or debited before 1 April 2026.",
-			})
-		}
 		if q.Tax.ConfirmedOn != "" {
 			if confirmed, err := time.Parse("2006-01-02", q.Tax.ConfirmedOn); err == nil {
 				if days := int(now.Sub(confirmed).Hours() / 24); days > staleConfirmationDays {

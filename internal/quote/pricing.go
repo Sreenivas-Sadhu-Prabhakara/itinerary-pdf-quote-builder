@@ -270,7 +270,13 @@ func Build(q Quote, operator Operator, now time.Time) Document {
 		doc.Days = append(doc.Days, view)
 	}
 
-	tax := computeTax(q.Tax, packageMinor, q.Party, q.Currency, includedCount, now.Format("2006-01-02"))
+	// The Act is picked by the quote's own date (last changed), not the day it
+	// is viewed, so a quote made before 1 April 2026 keeps the law of its date.
+	taxOn := now.Format("2006-01-02")
+	if _, err := time.Parse("2006-01-02", q.UpdatedOn); err == nil {
+		taxOn = q.UpdatedOn
+	}
+	tax := computeTax(q.Tax, packageMinor, q.Party, q.Currency, includedCount, taxOn)
 	grand := packageMinor + tax.AmountMinor
 
 	totals := Totals{
@@ -434,6 +440,13 @@ func computeTax(p TaxParams, baseMinor int64, party Party, c Currency, includedL
 	}
 	if line.Blockers == nil {
 		line.Blockers = []string{}
+	}
+	if p.Regime == TaxTCS {
+		line.Instrument += " Cited by this quote's date, " + on + "."
+		// 1961-Act figures do not govern a quote dated under the 2025 Act: back to DRAFT, figure kept.
+		if _, err := time.Parse("2006-01-02", p.EffectiveFrom); err == nil && !tcsUnder2025Act(p.EffectiveFrom) && tcsUnder2025Act(on) {
+			line.Blockers = append(line.Blockers, fmt.Sprintf("These TCS figures took effect on %s, under section 206C(1G) of the Income-tax Act, 1961, but this quote is dated %s, under section 394 of the Income-tax Act, 2025: on an overseas tour programme package that is 2%% of the whole package price from the first rupee, with no threshold (5%% without a valid PAN), as checked on 22 December 2026. Enter the figure in force from %s with its source and effective date, and confirm it. Your saved figures have not been changed.", p.EffectiveFrom, on, IncomeTaxAct2025From))
+		}
 	}
 	// The confirmation is printed only where it actually governs a figure. A
 	// confirmation shown beside a line that did not compute reads as an

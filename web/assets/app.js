@@ -691,7 +691,11 @@
           current = payload;
           renderQuote();
           return loadState();
-        }).then(function () { flash("Figures confirmed. The DRAFT stamp is lifted on this quote.", "ok"); })
+        }).then(function () {
+          // A confirmed figure can still leave the quote DRAFT (e.g. dated before the Act its quote falls under).
+          if (current.document.status === "ready") { flash("Figures confirmed. The DRAFT stamp is lifted on this quote.", "ok"); }
+          else { flash("Figures confirmed, but this quote is still DRAFT. The tax line says why.", "bad"); }
+        })
         .catch(function (err) { flash(err.message, "bad"); });
     });
 

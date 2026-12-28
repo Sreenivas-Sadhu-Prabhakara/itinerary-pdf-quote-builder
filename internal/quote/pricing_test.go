@@ -638,12 +638,12 @@ func TestTCSLineCitesTheActInForceOnThePreparedDate(t *testing.T) {
 	if !strings.Contains(after.Totals.ReconcileNote, "TCS — s.394") {
 		t.Errorf("the reconcile line must carry the current label: %q", after.Totals.ReconcileNote)
 	}
-	if hasFinding(after.Findings, "tax-figures-before-2025-act") {
+	if after.Status != StatusReady || hasFinding(after.Findings, "tax-unverified") {
 		t.Error("figures effective from 1 April 2026 are not old figures")
 	}
 }
 
-func TestTCSFiguresFromBeforeThe2025ActAreNamedNotChanged(t *testing.T) {
+func TestTCSFiguresFromBeforeThe2025ActDoNotMakeAQuoteReady(t *testing.T) {
 	q := sampleQuote(t)
 	params := TaxParams{
 		Regime: TaxTCS, Mode: ModePercentOfBase, Treatment: NoThreshold,
@@ -655,15 +655,56 @@ func TestTCSFiguresFromBeforeThe2025ActAreNamedNotChanged(t *testing.T) {
 	q.Tax = params
 	onOldDay := Build(q, Operator{}, time.Date(2026, time.March, 31, 9, 0, 0, 0, time.UTC))
 	onNewDay := Build(q, Operator{}, time.Date(2026, time.April, 1, 9, 0, 0, 0, time.UTC))
-	if hasFinding(onOldDay.Findings, "tax-figures-before-2025-act") {
-		t.Error("a quote prepared on 31 March 2026 is still under the 1961 Act")
+	// 31 March 2026: still the 1961 Act, 5% of 39,600 = 1,980, ready.
+	if onOldDay.Status != StatusReady || onOldDay.Totals.Tax.Amount != "₹1,980.00" || onOldDay.Totals.Tax.Label != "TCS — s.206C(1G)" {
+		t.Errorf("31 March: status %q, tax %s, label %q", onOldDay.Status, onOldDay.Totals.Tax.Amount, onOldDay.Totals.Tax.Label)
 	}
-	f := findingFor(onNewDay.Findings, "tax-figures-before-2025-act")
-	if f == nil || f.Severity != MustResolve || !strings.Contains(f.Message, "2026-03-31") || !strings.Contains(f.Message, "section 394") {
-		t.Fatalf("a quote prepared from 1 April 2026 on pre-2025-Act figures must say so: %+v", f)
+	// review: from 1 April 2026 a 5% figure printed as "TCS — s.394" and "Ready to send" was wrong (s.394 gives 2%).
+	if onNewDay.Status != StatusDraftTaxUnverified || onNewDay.Totals.Tax.State != TaxNotComputed {
+		t.Fatalf("1 April: status %q, state %q: 1961-Act figures must not make a 2025-Act quote ready", onNewDay.Status, onNewDay.Totals.Tax.State)
 	}
-	// Named, not changed: the saved figures still compute and the quote is not sent back to DRAFT.
-	if onNewDay.Status != StatusReady || onNewDay.Totals.Tax.Amount != "₹1,980.00" {
-		t.Errorf("status %q, tax %s: the old confirmed figures must keep their value", onNewDay.Status, onNewDay.Totals.Tax.Amount)
+	f := findingFor(onNewDay.Findings, "tax-unverified")
+	if f == nil || f.Severity != Blocking || !strings.Contains(f.Message, "took effect on 2026-03-31") || !strings.Contains(f.Message, "section 394") || !strings.Contains(f.Message, "2% of the whole package price") {
+		t.Fatalf("the blocking finding must say why: %+v", f)
+	}
+	if onNewDay.Totals.Tax.Confirmation != "" {
+		t.Error("a confirmation must not print beside a line that did not compute")
+	}
+	// The saved figures themselves are untouched.
+	if q.Tax.RateBasisPoints != 500 || !q.Tax.Confirmed {
+		t.Error("the saved figures must not change")
+	}
+}
+
+func TestQuoteKeepsTheActOfItsOwnDate(t *testing.T) {
+	q := sampleQuote(t)
+	params := TaxParams{
+		Regime: TaxTCS, Mode: ModePercentOfBase, Treatment: NoThreshold,
+		RateBasisPoints: 500, SourceNote: "Finance Act 2025", EffectiveFrom: "2025-04-01",
+	}
+	if err := params.Confirm("R. Operator", time.Date(2026, time.March, 20, 9, 0, 0, 0, time.UTC)); err != nil {
+		t.Fatalf("confirm: %v", err)
+	}
+	q.Tax = params
+	q.UpdatedOn = "2026-03-20"
+	december := time.Date(2026, time.December, 29, 9, 0, 0, 0, time.UTC)
+	// review: a quote last changed on 20 March 2026, reopened in December, keeps the 1961 Act and its figure.
+	old := Build(q, Operator{}, december)
+	if old.Status != StatusReady || old.Totals.Tax.Label != "TCS — s.206C(1G)" || old.Totals.Tax.Amount != "₹1,980.00" {
+		t.Errorf("old quote: status %q, label %q, tax %s", old.Status, old.Totals.Tax.Label, old.Totals.Tax.Amount)
+	}
+	if !strings.HasSuffix(old.Totals.Tax.Instrument, "Cited by this quote's date, 2026-03-20.") {
+		t.Errorf("the line must say which date picked the Act: %q", old.Totals.Tax.Instrument)
+	}
+	// The same quote changed in December is dated under the 2025 Act, so its 1961-Act figures block it.
+	q.UpdatedOn = "2026-12-29"
+	now := Build(q, Operator{}, december)
+	if now.Status != StatusDraftTaxUnverified || now.Totals.Tax.Label != "TCS — s.394" {
+		t.Errorf("changed quote: status %q, label %q", now.Status, now.Totals.Tax.Label)
+	}
+	// No UpdatedOn (a hand-made record): the day it is viewed.
+	q.UpdatedOn = ""
+	if Build(q, Operator{}, december).Totals.Tax.Label != "TCS — s.394" {
+		t.Error("without a quote date the view date picks the Act")
 	}
 }

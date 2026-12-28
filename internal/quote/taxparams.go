@@ -75,7 +75,8 @@ const (
 // section 394), checked 22 December 2026. From this date the rate on a tour
 // package is 2% from the first rupee with no threshold (Finance Act 2026), 5%
 // without a valid PAN — figures this tool still does not ship (the hint in
-// web/index.html quotes them as information; change it with this comment).
+// web/index.html and the blocker in computeTax quote them as information;
+// change them with this comment).
 const IncomeTaxAct2025From = "2026-04-01"
 
 // tcsUnder2025Act reports whether a YYYY-MM-DD date falls under the 2025 Act.
