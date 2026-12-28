@@ -116,7 +116,7 @@ func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
 		Today:        s.now().Format("2006-01-02"),
 		DataFile:     s.store.Path(),
 		Quotes:       []quoteSummary{},
-		Options:      formOptions(),
+		Options:      formOptions(s.now().Format("2006-01-02")),
 		TaxToolLink:  quote.TaxToolURL,
 		RoundingRule: quote.RoundingRule,
 	}
@@ -143,7 +143,7 @@ func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
 // formOptions is the one place the interface's selects get their values from,
 // so an option can never carry a label as its value: the browser asks for the
 // list and the server validates whatever comes back against the same source.
-func formOptions() map[string][]option {
+func formOptions(today string) map[string][]option {
 	return map[string][]option{
 		"coverage": {
 			{Value: string(quote.Included), Label: "Included — the price covers it"},
@@ -166,9 +166,9 @@ func formOptions() map[string][]option {
 			{Value: string(quote.PHP), Label: "Philippine peso (₱, centavos)"},
 		},
 		"regime": {
-			{Value: string(quote.TaxNone), Label: "No statutory tax line", Note: quote.TaxNone.Instrument()},
-			{Value: string(quote.TaxTCS), Label: "India — TCS, s.206C(1G)", Note: quote.TaxTCS.Instrument()},
-			{Value: string(quote.TaxTravelTax), Label: "Philippines — travel tax (TIEZA)", Note: quote.TaxTravelTax.Instrument()},
+			{Value: string(quote.TaxNone), Label: "No statutory tax line", Note: quote.TaxNone.Instrument(today)},
+			{Value: string(quote.TaxTCS), Label: "India — " + quote.TaxTCS.Label(today), Note: quote.TaxTCS.Instrument(today)},
+			{Value: string(quote.TaxTravelTax), Label: "Philippines — travel tax (TIEZA)", Note: quote.TaxTravelTax.Instrument(today)},
 		},
 		"mode": {
 			{Value: string(quote.ModePercentOfBase), Label: "A percentage of the package price"},

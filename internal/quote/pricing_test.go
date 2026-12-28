@@ -398,7 +398,7 @@ func TestThresholdTreatments(t *testing.T) {
 				SourceNote: "operator's own note", EffectiveFrom: "2026-04-01",
 				Confirmed: true, ConfirmedBy: "R. Operator", ConfirmedOn: "2026-03-01",
 			}
-			line := computeTax(params, base, Party{Adults: 2}, INR, 3)
+			line := computeTax(params, base, Party{Adults: 2}, INR, 3, testNow.Format("2006-01-02"))
 			if line.State != TaxComputed {
 				t.Fatalf("state = %q", line.State)
 			}
@@ -425,7 +425,7 @@ func TestFlatPerPassengerTaxLine(t *testing.T) {
 		FlatMinor: mustAmount(t, "1620"), SourceNote: "TIEZA issuance the operator checked",
 		EffectiveFrom: "2026-01-01", Confirmed: true, ConfirmedBy: "R. Operator", ConfirmedOn: "2026-03-01",
 	}
-	line := computeTax(params, 5_000_000, Party{Adults: 3, Children: 1}, PHP, 4)
+	line := computeTax(params, 5_000_000, Party{Adults: 3, Children: 1}, PHP, 4, testNow.Format("2006-01-02"))
 	if line.Amount != "₱6,480.00" {
 		t.Fatalf("flat tax = %s, want ₱6,480.00 (1,620 x 4)", line.Amount)
 	}
@@ -435,7 +435,7 @@ func TestFlatPerPassengerTaxLine(t *testing.T) {
 
 	params.TaxablePax = &taxable
 	params.PaxNote = "Two of the party are exempt under the TIEZA list; the operator confirmed which."
-	line = computeTax(params, 5_000_000, Party{Adults: 3, Children: 1}, PHP, 4)
+	line = computeTax(params, 5_000_000, Party{Adults: 3, Children: 1}, PHP, 4, testNow.Format("2006-01-02"))
 	if line.Amount != "₱3,240.00" {
 		t.Fatalf("with an override of 2 passengers, tax = %s, want ₱3,240.00", line.Amount)
 	}
@@ -611,4 +611,59 @@ func findingFor(findings []Finding, code string) *Finding {
 		}
 	}
 	return nil
+}
+
+func TestTCSLineCitesTheActInForceOnThePreparedDate(t *testing.T) {
+	q := sampleQuote(t)
+	params := TaxParams{
+		Regime: TaxTCS, Mode: ModePercentOfBase, Treatment: NoThreshold,
+		RateBasisPoints: 200, SourceNote: "s.394 as amended by the Finance Act 2026", EffectiveFrom: "2026-04-01",
+	}
+	if err := params.Confirm("R. Operator", testNow); err != nil {
+		t.Fatalf("confirm: %v", err)
+	}
+	q.Tax = params
+	before := Build(q, Operator{}, time.Date(2026, time.March, 31, 23, 0, 0, 0, time.UTC))
+	after := Build(q, Operator{}, time.Date(2026, time.April, 1, 9, 0, 0, 0, time.UTC))
+	if before.Totals.Tax.Label != "TCS — s.206C(1G)" || !strings.HasPrefix(before.Totals.Tax.Instrument, "Section 206C(1G)") {
+		t.Errorf("31 March 2026: %q / %q", before.Totals.Tax.Label, before.Totals.Tax.Instrument)
+	}
+	if after.Totals.Tax.Label != "TCS — s.394" || !strings.HasPrefix(after.Totals.Tax.Instrument, "Section 394, Income-tax Act, 2025") {
+		t.Errorf("1 April 2026: %q / %q", after.Totals.Tax.Label, after.Totals.Tax.Instrument)
+	}
+	// 2% of 39,600 = 792, from the first rupee; the date changes the citation, never the amount.
+	if after.Totals.Tax.Amount != "₹792.00" || before.Totals.Tax.AmountMinor != after.Totals.Tax.AmountMinor {
+		t.Errorf("tax = %s / %s, want ₹792.00 both", before.Totals.Tax.Amount, after.Totals.Tax.Amount)
+	}
+	if !strings.Contains(after.Totals.ReconcileNote, "TCS — s.394") {
+		t.Errorf("the reconcile line must carry the current label: %q", after.Totals.ReconcileNote)
+	}
+	if hasFinding(after.Findings, "tax-figures-before-2025-act") {
+		t.Error("figures effective from 1 April 2026 are not old figures")
+	}
+}
+
+func TestTCSFiguresFromBeforeThe2025ActAreNamedNotChanged(t *testing.T) {
+	q := sampleQuote(t)
+	params := TaxParams{
+		Regime: TaxTCS, Mode: ModePercentOfBase, Treatment: NoThreshold,
+		RateBasisPoints: 500, SourceNote: "Finance Act 2025", EffectiveFrom: "2026-03-31",
+	}
+	if err := params.Confirm("R. Operator", testNow); err != nil {
+		t.Fatalf("confirm: %v", err)
+	}
+	q.Tax = params
+	onOldDay := Build(q, Operator{}, time.Date(2026, time.March, 31, 9, 0, 0, 0, time.UTC))
+	onNewDay := Build(q, Operator{}, time.Date(2026, time.April, 1, 9, 0, 0, 0, time.UTC))
+	if hasFinding(onOldDay.Findings, "tax-figures-before-2025-act") {
+		t.Error("a quote prepared on 31 March 2026 is still under the 1961 Act")
+	}
+	f := findingFor(onNewDay.Findings, "tax-figures-before-2025-act")
+	if f == nil || f.Severity != MustResolve || !strings.Contains(f.Message, "2026-03-31") || !strings.Contains(f.Message, "section 394") {
+		t.Fatalf("a quote prepared from 1 April 2026 on pre-2025-Act figures must say so: %+v", f)
+	}
+	// Named, not changed: the saved figures still compute and the quote is not sent back to DRAFT.
+	if onNewDay.Status != StatusReady || onNewDay.Totals.Tax.Amount != "₹1,980.00" {
+		t.Errorf("status %q, tax %s: the old confirmed figures must keep their value", onNewDay.Status, onNewDay.Totals.Tax.Amount)
+	}
 }

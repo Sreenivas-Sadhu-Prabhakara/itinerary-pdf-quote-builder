@@ -13,8 +13,9 @@
 // view is a stylesheet for A4 paper, so "Print to PDF" in any browser produces
 // the document, and what the operator sees on screen is what comes out.
 //
-// NO TAX RATE IS SHIPPED. The rate, the threshold and the effective date under
-// section 206C(1G) of the Income-tax Act, 1961, and the travel tax collected
+// NO TAX RATE IS SHIPPED. The rate, the threshold and the effective date of TCS
+// (section 394 of the Income-tax Act, 2025 from 1 April 2026; section 206C(1G)
+// of the 1961 Act before), and the travel tax collected
 // by TIEZA under PD 1183 as amended, are all parameters the operator enters
 // and confirms. Until they do, every quote is stamped DRAFT and the tax line
 // reports itself as not computed. See internal/quote/taxparams.go.

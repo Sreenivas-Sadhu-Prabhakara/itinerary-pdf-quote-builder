@@ -176,11 +176,21 @@ func TestDescribeNeverReportsAFigureNobodyEntered(t *testing.T) {
 }
 
 func TestRegimeNamesItsInstrument(t *testing.T) {
-	if !strings.Contains(TaxTCS.Instrument(), "Section 206C(1G), Income-tax Act, 1961") {
-		t.Error("the India regime must name section 206C(1G) of the Income-tax Act, 1961")
+	// The last day of the 1961 Act and the first day of the 2025 Act.
+	if got := TaxTCS.Instrument("2026-03-31"); !strings.HasPrefix(got, "Section 206C(1G), Income-tax Act, 1961") {
+		t.Errorf("on 31 March 2026 the India regime must name section 206C(1G) of the 1961 Act: %q", got)
 	}
-	if !strings.Contains(TaxTravelTax.Instrument(), "Presidential Decree No. 1183") ||
-		!strings.Contains(TaxTravelTax.Instrument(), "TIEZA") {
+	if got := TaxTCS.Instrument("2026-04-01"); !strings.HasPrefix(got, "Section 394, Income-tax Act, 2025") {
+		t.Errorf("from 1 April 2026 the India regime must name section 394 of the 2025 Act: %q", got)
+	}
+	if TaxTCS.Label("2026-03-31") != "TCS — s.206C(1G)" || TaxTCS.Label("2026-04-01") != "TCS — s.394" {
+		t.Errorf("labels by date: %q / %q", TaxTCS.Label("2026-03-31"), TaxTCS.Label("2026-04-01"))
+	}
+	if r, err := ParseRegime("in-tcs-206c-1g"); err != nil || r != TaxTCS {
+		t.Error("the stored regime value of saved quotes must still load")
+	}
+	if !strings.Contains(TaxTravelTax.Instrument("2026-04-01"), "Presidential Decree No. 1183") ||
+		!strings.Contains(TaxTravelTax.Instrument("2026-04-01"), "TIEZA") {
 		t.Error("the Philippine regime must name PD 1183 and TIEZA")
 	}
 	for _, raw := range []string{"tcs", "206C", "", "travel-tax"} {

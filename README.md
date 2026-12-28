@@ -51,14 +51,14 @@ flight.
 
 | What | Named instrument | What this tool does |
 |---|---|---|
-| Tax collected at source on an **overseas tour programme package** (India) | **Section 206C(1G), Income-tax Act, 1961** | Names the provision. Ships **no rate, no threshold and no effective date.** You enter them, say which circular or Finance Act amendment they came from, date them, and confirm them. |
+| Tax collected at source on an **overseas tour programme package** (India) | **Section 394, Income-tax Act, 2025** (table, serial 8) for amounts received or debited from **1 April 2026**; **section 206C(1G), Income-tax Act, 1961** before that. Source: [text of section 394](https://www.taxsutra.com/lsi/act/section/147080), read 22 Dec 2026. | Prints the provision in force on the date the quote is prepared (`IncomeTaxAct2025From` in `internal/quote/taxparams.go`). From 1 April 2026 the rate on a tour package is 2% from the first rupee with no threshold (5% without PAN): pick **No threshold**. A confirmed figure dated before 1 April 2026 is flagged on review, not changed. Names the provision. Ships **no rate, no threshold and no effective date.** You enter them, say which circular or Finance Act amendment they came from, date them, and confirm them. |
 | **Travel tax** (Philippines) | **Presidential Decree No. 1183 as amended**, collected by **TIEZA** under the **Tourism Act of 2009 (Republic Act No. 9593)** | Names the charge and the authority. Ships **no amount and no exemption list.** You enter the per-passenger amount, how many of the party are taxable and why, and confirm it. |
 | Rounding | — | Nearest minor unit (paisa or centavo), halves away from zero. Stated on the quote and tested. |
 
 ### Why no rate is shipped
 
 **A guest quoted a stale rate is the failure this tool is arranged around.** The rate, the threshold
-and the way the threshold bites under s.206C(1G) have all been changed more than once, by Finance Act
+and the way the threshold bites under TCS (s.206C(1G) of the 1961 Act, now s.394 of the 2025 Act) have all been changed more than once, by Finance Act
 amendment and by circular, with effect from dates that moved after they were announced. The travel
 tax has a reduced rate and a list of exemptions that TIEZA administers. Shipping a figure we could not
 stand behind — or replacing one guess with another — would put a wrong number on somebody's quote

@@ -270,7 +270,7 @@ func Build(q Quote, operator Operator, now time.Time) Document {
 		doc.Days = append(doc.Days, view)
 	}
 
-	tax := computeTax(q.Tax, packageMinor, q.Party, q.Currency, includedCount)
+	tax := computeTax(q.Tax, packageMinor, q.Party, q.Currency, includedCount, now.Format("2006-01-02"))
 	grand := packageMinor + tax.AmountMinor
 
 	totals := Totals{
@@ -421,9 +421,9 @@ func pluralUnit(unit string, n int64) string {
 // figures the operator has confirmed; in every other case it returns a line
 // that says what is missing, with an amount of nought that the document never
 // presents as "no tax to pay".
-func computeTax(p TaxParams, baseMinor int64, party Party, c Currency, includedLines int) TaxLine {
+func computeTax(p TaxParams, baseMinor int64, party Party, c Currency, includedLines int, on string) TaxLine {
 	line := TaxLine{
-		Regime: p.Regime, Label: p.Regime.Label(), Instrument: p.Regime.Instrument(),
+		Regime: p.Regime, Label: p.Regime.Label(on), Instrument: p.Regime.Instrument(on),
 		BaseMinor: baseMinor, Base: Format(baseMinor, c),
 		BaseNote: fmt.Sprintf("The tax base is the package price: the sum of the %d included price %s, %s. Items shown to the guest as not included are not in the base.",
 			includedLines, plural(includedLines, "line", "lines"), Format(baseMinor, c)),

@@ -17,12 +17,14 @@ import (
 // instrument and asserts the amount of neither:
 //
 //   - INDIA — tax collected at source on an overseas tour programme package,
-//     under SECTION 206C(1G) OF THE INCOME-TAX ACT, 1961. The rate, the
-//     threshold and the way the threshold bites have all been changed more
-//     than once by Finance Act amendment and by CBDT circular, with effect
-//     from dates that moved after they were announced. A seller of an overseas
-//     tour programme package collects it from the buyer; it is not a tax on
-//     the operator's margin.
+//     under SECTION 394 OF THE INCOME-TAX ACT, 2025 for amounts where the
+//     earlier of debit or receipt is on or after 1 April 2026, and under
+//     SECTION 206C(1G) OF THE INCOME-TAX ACT, 1961 before that (see
+//     IncomeTaxAct2025From). The rate, the threshold and the way the threshold
+//     bites have all been changed more than once by Finance Act amendment,
+//     with effect from dates that moved after they were announced. A seller of
+//     an overseas tour programme package collects it from the buyer; it is not
+//     a tax on the operator's margin.
 //
 //   - PHILIPPINES — the TRAVEL TAX, imposed by PRESIDENTIAL DECREE NO. 1183
 //     as amended and collected by the TOURISM INFRASTRUCTURE AND ENTERPRISE
@@ -55,19 +57,40 @@ const (
 	// or one where the operator has decided none applies. The decision is
 	// recorded with a reason so the quote is not silently untaxed.
 	TaxNone TaxRegime = "none"
-	// TaxTCS is India, section 206C(1G) of the Income-tax Act, 1961.
+	// TaxTCS is India: section 394 of the Income-tax Act, 2025, or section
+	// 206C(1G) of the 1961 Act before IncomeTaxAct2025From. The stored value
+	// keeps its original spelling so saved quotes still load.
 	TaxTCS TaxRegime = "in-tcs-206c-1g"
 	// TaxTravelTax is the Philippines, PD 1183 as amended, collected by TIEZA
 	// under RA 9593.
 	TaxTravelTax TaxRegime = "ph-travel-tax"
 )
 
+// IncomeTaxAct2025From is the day the Income-tax Act, 2025 replaced the 1961
+// Act for TCS: it governs amounts where the earlier of debit or receipt falls
+// on or after this date — section 394(1), table serial 8, "overseas tour
+// programme package", counted per tax year, quarterly return Form 143. Earlier
+// amounts stay under section 206C(1G) of the 1961 Act (Form 27EQ), corrections
+// included. Source: https://www.taxsutra.com/lsi/act/section/147080 (text of
+// section 394), checked 22 December 2026. From this date the rate on a tour
+// package is 2% from the first rupee with no threshold (Finance Act 2026), 5%
+// without a valid PAN — figures this tool still does not ship (the hint in
+// web/index.html quotes them as information; change it with this comment).
+const IncomeTaxAct2025From = "2026-04-01"
+
+// tcsUnder2025Act reports whether a YYYY-MM-DD date falls under the 2025 Act.
+func tcsUnder2025Act(on string) bool { return on >= IncomeTaxAct2025From }
+
 // Instrument is the full name of the law the regime comes from, printed on the
-// quote next to the line so the guest can look it up.
-func (r TaxRegime) Instrument() string {
+// quote next to the line so the guest can look it up. on is the date the quote
+// is prepared, as YYYY-MM-DD; it picks the Act for India.
+func (r TaxRegime) Instrument(on string) string {
 	switch r {
 	case TaxTCS:
-		return "Section 206C(1G), Income-tax Act, 1961 — tax collected at source on an overseas tour programme package"
+		if tcsUnder2025Act(on) {
+			return "Section 394, Income-tax Act, 2025 — tax collected at source on an overseas tour programme package (section 206C(1G), Income-tax Act, 1961, for amounts received or debited before 1 April 2026)"
+		}
+		return "Section 206C(1G), Income-tax Act, 1961 — tax collected at source on an overseas tour programme package (section 394, Income-tax Act, 2025, for amounts received or debited from 1 April 2026)"
 	case TaxTravelTax:
 		return "Travel tax — Presidential Decree No. 1183 as amended, collected by TIEZA under the Tourism Act of 2009 (Republic Act No. 9593)"
 	case TaxNone:
@@ -76,10 +99,14 @@ func (r TaxRegime) Instrument() string {
 	return ""
 }
 
-// Label is the short name for the line on the printed quote.
-func (r TaxRegime) Label() string {
+// Label is the short name for the line on the printed quote, by the date the
+// quote is prepared.
+func (r TaxRegime) Label(on string) string {
 	switch r {
 	case TaxTCS:
+		if tcsUnder2025Act(on) {
+			return "TCS — s.394"
+		}
 		return "TCS — s.206C(1G)"
 	case TaxTravelTax:
 		return "Travel tax — TIEZA"
@@ -284,7 +311,7 @@ func (p TaxParams) ConfirmationBlockers() []string {
 		blockers = append(blockers, "Name the circular, notification, Finance Act amendment or TIEZA issuance the figure came from. This tool ships no rate and will not invent one.")
 	}
 	if strings.TrimSpace(p.EffectiveFrom) == "" {
-		blockers = append(blockers, "Give the date the figure took effect. The rate and the threshold under s.206C(1G) have both changed with effect from dates that moved after they were announced.")
+		blockers = append(blockers, "Give the date the figure took effect. The TCS rate and threshold have both changed with effect from dates that moved after they were announced (section 206C(1G) of the 1961 Act up to 31 March 2026, section 394 of the 2025 Act from 1 April 2026).")
 	}
 	switch p.Mode {
 	case ModePercentOfBase:
